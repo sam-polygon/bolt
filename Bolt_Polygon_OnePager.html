@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolt + Polygon — Stablecoin Commerce Infrastructure</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy: #1e2a3a;
+    --navy-light: #2d3e50;
+    --purple: #7c3aed;
+    --purple-light: #a78bfa;
+    --green: #10b981;
+    --green-light: #d1fae5;
+    --orange: #f59e0b;
+    --orange-light: #fef3c7;
+    --blue: #3b82f6;
+    --slate: #64748b;
+    --slate-light: #f1f5f9;
+    --white: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-secondary: #475569;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: #f8fafc;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    width: 1200px;
+    margin: 0 auto;
+    background: var(--white);
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 36px 48px 0;
+  }
+  .header-left h1 {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+  }
+  .header-left .subtitle {
+    font-size: 13px;
+    color: var(--slate);
+    margin-top: 6px;
+    letter-spacing: 0.2px;
+  }
+  .header-logos {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-logos img {
+    height: 28px;
+    object-fit: contain;
+  }
+  .header-logos img.bolt-logo {
+    height: 24px;
+  }
+  .header-logos img.polygon-logo {
+    height: 30px;
+  }
+
+  /* OVERVIEW BOX */
+  .overview {
+    margin: 24px 48px 0;
+    padding: 18px 28px;
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    border-left: 4px solid var(--purple);
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .overview strong {
+    color: var(--navy);
+  }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin: 22px 48px 10px;
+  }
+
+  /* USE CASES - MINIMAL */
+  .uc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin: 0 48px;
+  }
+  .uc-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+  }
+  .uc-card.checkout { border-top: 3px solid var(--purple); }
+  .uc-card.settlement { border-top: 3px solid var(--green); }
+  .uc-card.payouts { border-top: 3px solid var(--blue); }
+  .uc-tag {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: white;
+    flex-shrink: 0;
+  }
+  .uc-tag.checkout { background: var(--purple); }
+  .uc-tag.settlement { background: var(--green); }
+  .uc-tag.payouts { background: var(--blue); }
+  .uc-card h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* FLOW CARD */
+  .flow-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 0 48px;
+  }
+  .flow-card + .section-label {
+    margin-top: 18px;
+  }
+  .flow-card-header {
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .flow-card-header.purple-header {
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    border-bottom: 1.5px solid #c4b5fd;
+  }
+  .flow-card-header.green-header {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-bottom: 1.5px solid #a7f3d0;
+  }
+  .flow-card-header.blue-header {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-bottom: 1.5px solid #93c5fd;
+  }
+  .flow-card-header h3 {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .flow-body {
+    padding: 14px 18px 12px;
+  }
+
+  /* FLOW STEPS */
+  .flow-steps {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    position: relative;
+  }
+  .flow-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    padding: 0 4px;
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+    margin: 0 auto 5px;
+    position: relative;
+    z-index: 2;
+  }
+  .step-num.green { background: var(--green); }
+  .step-num.purple { background: var(--purple); }
+  .step-num.blue { background: var(--blue); }
+  .step-num.navy { background: var(--navy); }
+  .step-num.orange { background: var(--orange); }
+
+  .step-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 2px;
+    line-height: 1.25;
+  }
+  .step-detail {
+    font-size: 9px;
+    color: var(--slate);
+    line-height: 1.3;
+  }
+
+  /* Arrow connectors */
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 13px;
+    right: -2px;
+    width: calc(100% - 26px);
+    left: calc(50% + 15px);
+    height: 2px;
+    background: var(--border);
+    z-index: 1;
+  }
+  .flow-step:not(:last-child)::before {
+    content: '›';
+    position: absolute;
+    top: 5px;
+    right: -4px;
+    font-size: 16px;
+    color: var(--slate);
+    z-index: 3;
+    font-weight: 300;
+  }
+
+  /* ZONE LABELS */
+  .flow-zones {
+    display: flex;
+    margin-top: 8px;
+    border-top: 1px dashed var(--border);
+    padding-top: 5px;
+  }
+  .flow-zone {
+    text-align: center;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 3px 0;
+    border-radius: 4px;
+    margin: 0 2px;
+  }
+  .flow-zone.bolt { color: var(--navy); background: #f1f5f9; }
+  .flow-zone.polygon { color: var(--purple); background: #f5f3ff; }
+  .flow-zone.recipient { color: var(--blue); background: #eff6ff; }
+
+  /* STATS BAR */
+  .stats-bar {
+    margin: 20px 48px 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--navy);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .stat {
+    text-align: center;
+    padding: 14px 12px;
+    border-right: 1px solid var(--navy-light);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    line-height: 1.1;
+  }
+  .stat-value .accent { color: var(--purple-light); }
+  .stat-label {
+    font-size: 9px;
+    font-weight: 600;
+    color: #94a3b8;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* STACK */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 12px 48px 0;
+  }
+  .stack-card {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px 12px;
+    border-top: 3px solid var(--purple);
+  }
+  .stack-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .stack-desc {
+    font-size: 10px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+  .stack-link {
+    font-size: 9px;
+    color: var(--purple);
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: 6px;
+    display: inline-block;
+  }
+
+  /* CTA BUTTON */
+  .cta-wrapper {
+    text-align: center;
+    margin: 22px 48px 0;
+  }
+  .cta-button {
+    display: inline-block;
+    background: var(--navy);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 36px;
+    border-radius: 10px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    transition: background 0.2s;
+  }
+  .cta-button:hover { background: var(--navy-light); }
+  .cta-button .arrow { margin-left: 8px; font-size: 16px; }
+
+  /* FOOTER */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 48px 20px;
+    margin-top: 16px;
+    border-top: 2px solid var(--purple);
+  }
+  .footer-left {
+    font-size: 11px;
+    color: var(--slate);
+  }
+  .footer-right {
+    font-size: 11px;
+    color: var(--slate);
+    font-style: italic;
+  }
+
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Stablecoin Commerce Infrastructure</h1>
+      <div class="subtitle">Prepared for Bolt Financial · Polygon Labs · Confidential · March 2026</div>
+    </div>
+
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="overview">
+    Polygon powers <strong>stablecoin checkout, settlement, and payouts</strong> for Bolt's Nexus platform — enabling merchants and marketplaces to accept, settle, and disburse stablecoins globally via one integration.
+  </div>
+
+  <!-- USE CASES -->
+  <div class="section-label">Use Cases</div>
+  <div class="uc-grid">
+    <div class="uc-card checkout">
+      <span class="uc-tag checkout">UC1</span>
+      <h3>Stablecoin Checkout</h3>
+    </div>
+    <div class="uc-card settlement">
+      <span class="uc-tag settlement">UC2</span>
+      <h3>Merchant Settlement</h3>
+    </div>
+    <div class="uc-card payouts">
+      <span class="uc-tag payouts">UC3</span>
+      <h3>Stablecoin Payouts</h3>
+    </div>
+  </div>
+
+  <!-- FLOW 1: STABLECOIN CHECKOUT -->
+  <div class="section-label">Flow 1 · Stablecoin Checkout</div>
+  <div class="flow-card">
+    <div class="flow-card-header purple-header">
+      <h3>Shopper buys stablecoins → Pays with stablecoin → Merchant receives USD</h3>
+    </div>
+    <div class="flow-body">
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="step-num purple">01</div>
+          <div class="step-title">Wallet Issued</div>
+          <div class="step-detail">Custodial or non-custodial<br/>wallet issued by Polygon<br/>with Bolt branding</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num purple">02</div>
+          <div class="step-title">Onramp to Stablecoins</div>
+          <div class="step-detail">ACH, Card onramp<br/>to USDC/USDT</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num green">03</div>
+          <div class="step-title">Pay with Stablecoin</div>
+          <div class="step-detail">Shopper pays for<br/>item on Bolt</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num navy">04</div>
+          <div class="step-title">Onchain Confirm</div>
+          <div class="step-detail">Polygon PoS as default<br/>~2 sec finality<br/>(cross-chain optional)</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num orange">05</div>
+          <div class="step-title">Settle in Fiat</div>
+          <div class="step-detail">Autoconvert from<br/>stablecoin to fiat<br/>for merchant (optional)</div>
+        </div>
+      </div>
+      <div class="flow-zones">
+        <div class="flow-zone bolt" style="flex:1;">Bolt Shopper + Wallet</div>
+        <div class="flow-zone polygon" style="flex:3;">Polygon Open Money Stack</div>
+        <div class="flow-zone recipient" style="flex:1;">Merchant</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOW 2: MERCHANT SETTLEMENT -->
+  <div class="section-label">Flow 2 · Merchant Settlement</div>
+  <div class="flow-card">
+    <div class="flow-card-header green-header">
+      <h3>Merchant selects to be settled in stablecoins</h3>
+    </div>
+    <div class="flow-body">
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="step-num green">01</div>
+          <div class="step-title">Stablecoin Settlement</div>
+          <div class="step-detail">Merchant chooses to<br/>withdraw days volume<br/>in stablecoins</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num green">02</div>
+          <div class="step-title">Send USD</div>
+          <div class="step-detail">Merchant fiat balance<br/>sent to Polygon<br/>bank account</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num purple">03</div>
+          <div class="step-title">Issue Wallet</div>
+          <div class="step-detail">Polygon issues wallet<br/>for merchant to receive<br/>stablecoins</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num navy">04</div>
+          <div class="step-title">Send USDC</div>
+          <div class="step-detail">Polygon receives notification<br/>of USD payment and sends<br/>USDC to merchant wallet</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num orange">05</div>
+          <div class="step-title">Merchant Paid</div>
+          <div class="step-detail">USDC settled to<br/>the merchant (can be done<br/>on weekends pending review)</div>
+        </div>
+      </div>
+      <div class="flow-zones">
+        <div class="flow-zone bolt" style="flex:1;">Bolt / Merchant</div>
+        <div class="flow-zone polygon" style="flex:3;">Polygon Open Money Stack</div>
+        <div class="flow-zone recipient" style="flex:1;">Merchant Wallet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOW 3: STABLECOIN PAYOUTS -->
+  <div class="section-label">Flow 3 · Stablecoin Payouts</div>
+  <div class="flow-card">
+    <div class="flow-card-header blue-header">
+      <h3>Marketplace/platform users withdraw in USDC</h3>
+    </div>
+    <div class="flow-body">
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="step-num blue">01</div>
+          <div class="step-title">Withdraw in USDC</div>
+          <div class="step-detail">Marketplace user requests<br/>stablecoin withdrawal</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num purple">02</div>
+          <div class="step-title">API/Webhook Notification</div>
+          <div class="step-detail">Bolt passes user and<br/>transaction information</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num purple">03</div>
+          <div class="step-title">Wallet Provisioned</div>
+          <div class="step-detail">Polygon issues wallet<br/>for recipient</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num navy">04</div>
+          <div class="step-title">USDC Delivered</div>
+          <div class="step-detail">Polygon PoS as default<br/>~2 sec finality<br/>&lt;$0.01 fees</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num orange">05</div>
+          <div class="step-title">Customer Paid</div>
+          <div class="step-detail">Recipient receives<br/>stablecoins in their wallet</div>
+        </div>
+      </div>
+      <div class="flow-zones">
+        <div class="flow-zone bolt" style="flex:1;">Bolt Platform User</div>
+        <div class="flow-zone polygon" style="flex:3;">Polygon Open Money Stack</div>
+        <div class="flow-zone recipient" style="flex:1;">Recipient Wallet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value">37</div>
+      <div class="stat-label">US Money Transmitter<br/>Licenses</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">$138B<span class="accent">+</span></div>
+      <div class="stat-label">Monthly Stablecoin<br/>Volume on Polygon</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">~30<span class="accent">M</span></div>
+      <div class="stat-label">Payments<br/>Per Month</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">408<span class="accent">%</span></div>
+      <div class="stat-label">YoY Payments<br/>Volume Growth</div>
+    </div>
+  </div>
+
+  <!-- POLYGON OPEN MONEY STACK -->
+  <div class="section-label">Polygon Open Money Stack</div>
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="stack-title">Licensed Fiat On/Off-Ramps</div>
+      <div class="stack-desc">Regulated fiat infrastructure with 37 US MTLs + 11 state exemptions. Enterprise APIs for stablecoin conversion, custody, and payment processing.</div>
+      <a href="https://coinme.com" class="stack-link">coinme.com ↗</a>
+    </div>
+    <div class="stack-card">
+      <div class="stack-title">Embedded Wallets</div>
+      <div class="stack-desc">White-label wallet infrastructure with web2 feel. Email login, no seed phrases. Custodial and non-custodial models.</div>
+      <a href="https://sequence.xyz" class="stack-link">sequence.xyz ↗</a>
+    </div>
+    <div class="stack-card">
+      <div class="stack-title">Cross-Chain Liquidity</div>
+      <div class="stack-desc">Abstracts blockchain complexity from end users. Moves value across 20+ chains by aggregating protocols for best price and speed.</div>
+      <a href="https://trails.build" class="stack-link">trails.build ↗</a>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-wrapper">
+    <a href="https://docs.google.com/spreadsheets/d/1j2PVbcDdmBVipCZVC88r2vbUHxoxLIjdPdpSizVFzXE/edit?gid=0#gid=0" class="cta-button">View Pricing Schedule<span class="arrow">↗</span></a>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">Polygon Labs · Prepared for Bolt Financial</div>
+    <div class="footer-right">Confidential — Do Not Distribute</div>
+  </div>
+
+</div>
+</body>
+</html>
